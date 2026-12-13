@@ -1,0 +1,9 @@
+interface:
+  display_name: "Search For"
+  short_description: "Evidence-first You.com web research"
+  default_prompt: "Use $search-for to research this topic with You.com and synthesize extracted, cited evidence."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "you"
+      description: "You.com MCP search, content extraction, and research tools"

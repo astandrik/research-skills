@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenResearch"
+  short_description: "Передача задач и совместный разбор с OpenResearch"
+  default_prompt: "Используй $openresearch-handoff, чтобы передать задачу в OpenResearch и начать исследование."

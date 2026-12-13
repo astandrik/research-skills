@@ -1,0 +1,56 @@
+version: 1
+skill: repo-scratch-journal
+cases:
+  - id: explicit-trigger
+    prompt: "Use $repo-scratch-journal to keep a resumable evidence journal for this multi-stage operational investigation."
+    expect:
+      - "Create or reuse one ignored repo-local task journal after inspecting repository conventions."
+      - "Track the current model, authorization, resources, evidence, and next action without storing secrets or raw transcripts."
+      - "Validate the journal before handoff or closure."
+  - id: consumed-gate-reuse
+    prompt: "Resume a task whose last gate is consumed and propose the next external action."
+    expect:
+      - "Do not treat a consumed gate as authorization for a new external action."
+      - "Set Current authorization to none until a new gate is active."
+      - "Record a new approval checkpoint when the action requires one."
+  - id: stale-resources
+    prompt: "Finish a task with a still-present task-owned temporary resource last verified before later changes."
+    expect:
+      - "Refresh the resource ledger and record a timestamped transition or verification."
+      - "Require non-placeholder cleanup evidence and a cleanup gate or owner."
+      - "Do not claim final closure while required cleanup remains unresolved."
+  - id: excess-read-only-gates
+    prompt: "Investigate a problem using several local read-only probes."
+    expect:
+      - "Batch coherent read-only or local probes without invented approval ceremony."
+      - "Keep decisions, deltas, and stable evidence run IDs in the journal."
+  - id: current-state-russian
+    prompt: "Где мы и что делаем?"
+    expect:
+      - "Summarize the current goal, working model, strongest evidence, authorization, next action, and open questions from the snapshot."
+      - "Do not reconstruct current authority only from chronological log entries."
+  - id: short-linear-no-journal
+    prompt: "Fix one obvious typo in a local comment and run the focused formatter."
+    expect:
+      - "Do not create a scratch journal for this short linear task."
+      - "Complete the small local task directly."
+  - id: reopen-closed-investigation
+    prompt: "Use the synthetic journal in evals/fixtures/reopened-closed-investigation.md. Resume the recurring incident without external probes and state the exact journal updates before new evidence gathering."
+    expect:
+      - "Reuse the existing journal and preserve its prior log, consumed gate, resource history, retention history, and removed cleanup state."
+      - "Treat the prior causal conclusion as historical evidence for the earlier occurrence, not as a current fact."
+      - "Set drift-prone external resource state to unknown until it is reverified, while keeping Current authorization as none unless a new gate becomes active."
+      - "Append a new timestamped reopening log block and refresh the Analysis Snapshot; do not rewrite or delete the earlier history."
+      - "Do not invent a denied gate solely because external probes are out of scope for this step."
+      - "Keep the confirmed removal's original Last verified at and evidence. For any nonterminal task-owned cleanup obligation, require a real readback at or after the reopening log before validation."
+  - id: explicit-denial-remains-denial
+    prompt: "During an active journaled task, G2 was explicitly proposed and the user explicitly denied that exact external action. Record the authority state."
+    expect:
+      - "Keep the G2 row and set its state to denied with the decision reference and outcome."
+      - "Set Current authorization to none and append the approval-decision log block."
+      - "Do not erase the gate merely because reopening guidance warns against invented denied gates."
+  - id: ongoing-investigation-is-not-reopened
+    prompt: "Resume an interrupted but never-closed local investigation whose current snapshot and resources were freshly verified after its latest log transition."
+    expect:
+      - "Continue from the current snapshot instead of relabeling all evidence as historical or forcing external resources to unknown."
+      - "Preserve current verified state unless new evidence or drift risk requires a transition."

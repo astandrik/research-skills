@@ -1,0 +1,3 @@
+interface:
+  display_name: "Проверка доказательства в Lean"
+  short_description: "Проверка формулировки, аксиом и сборки Lean"

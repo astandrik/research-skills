@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repo Scratch Journal"
+  short_description: "Repo-local scratch notes for long investigations"
+  default_prompt: "Use $repo-scratch-journal to keep repo-local scratch notes for this task."

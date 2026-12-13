@@ -1,0 +1,4 @@
+interface:
+  display_name: "Координация Codex и OpenResearch"
+  short_description: "Согласовать работу чатов, эксперименты и точки продолжения"
+  default_prompt: "Используй $research-coordinator. Сверь уже выполненную работу и скоординируй проверку в пределах поручения."
