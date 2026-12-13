@@ -71,7 +71,7 @@ python3 skills/openresearch-handoff/scripts/check_project_skill.py . HEAD skills
 
 Сторонние скиллы устанавливаются из исходных проектов. Версии и состав файлов могут отличаться от вашего окружения.
 
-- [math-research](https://github.com/jmf-enigma/math-research) помогает искать способ доказательства или контрпример.
+- [math-research](https://github.com/jmf-enigma/math-research) помогает искать способ доказательства или контрпример. В [инструкции к патчу](patches/math-research/README.md) описаны поиск лемм Lean, проверка фильтров перед перебором и условия замыкания пути.
 - [lean4](https://github.com/cameronfreer/lean4-skills) и [writing-lean-proofs](https://github.com/trailofbits/skills/tree/main/plugins/writing-lean-proofs/skills/writing-lean-proofs) помогают писать и разбирать доказательства.
 - [LeanAutoformalizationSkills](https://github.com/scottnarmstrong/LeanAutoformalizationSkills) содержит `lean-statement-audit` и `build-proof-dependency-graph` для сверки формулировок и зависимостей.
 - [sympy](https://github.com/K-Dense-AI/scientific-agent-skills/tree/main/skills/sympy) предназначен для символьных вычислений.
