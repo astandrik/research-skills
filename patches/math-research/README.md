@@ -2,13 +2,15 @@
 
 [Патч](research-workflow.patch) меняет четыре Markdown-файла скилла [math-research](https://github.com/jmf-enigma/math-research) на базе [коммита 00ea96c](https://github.com/jmf-enigma/math-research/tree/00ea96c98f32f83c0d7b3227ffd5e16c365fd81e). Все скрипты, примеры и остальные файлы сохраняются из исходной версии. Автор исходного скилла — Mingfei Jiang, © 2026. См. [лицензию MIT](LICENSE).
 
+Патч объединяет изменения из [PR №2](https://github.com/jmf-enigma/math-research/pull/2) на [6dbad4d](https://github.com/astandrik/math-research/commit/6dbad4dc5dab8be4b19a4f6d0948006596d14d61) и [PR №3](https://github.com/jmf-enigma/math-research/pull/3) на [d2adc8b](https://github.com/astandrik/math-research/commit/d2adc8b11a7b2f46c15f93a0ee48cf42d048a86b). Применяйте его один раз к указанной исходной ревизии. Если у вас уже есть [ранняя версия патча](https://github.com/astandrik/research-skills/tree/5b1533fa0ab77d980c2ea18ba44d5d47aa5e37c8/patches/math-research), подготовьте новую копию рядом и сравните их.
+
 ## Что изменится
 
 | Задача | Какую проверку добавляет патч | Где |
 | --- | --- | --- |
-| Найти недостающую лемму Lean | Сначала проверить проект и закреплённый Mathlib. Затем искать по математической формулировке в [formal-math](https://github.com/anthropics/formal-math), сверить гипотезы и порядок кванторов. В ссылке закрепить коммит и проверить диапазон строк. | `SKILL.md`, `references/external-proof-pattern-scan.md` |
-| Исключить семейство случаев | До масштабирования перебора попытаться построить пример, проходящий фильтр. Проверить границы и условия замыкания. Отдельно обосновать перенос из модели в исходную задачу. | `references/tool-assisted-proof-patterns.md` |
-| Доказать момент первого выхода или замыкание пути | Нарушение условия на шаге K даёт оценку сверху. Для равенства исключить все более ранние выходы. При повторе меток проверить совпадение самих граничных состояний. | `references/representation-witness.md` |
+| Найти недостающую лемму Lean | Сначала искать по типу в проекте и закреплённых зависимостях. Проверить видимость объявления, гипотезы, порядок кванторов и вывод. Для публичного кода сверить коммит и строки. Проверить применение на исходной цели и аксиомы. | `SKILL.md`, `references/external-proof-pattern-scan.md` |
+| Исключить семейство случаев | Обосновать, что каждое решение проходит фильтр. Проверить, есть ли свидетель, удовлетворяющий оставленным условиям, в том числе на границе. Для вывода о существовании решения показать, как перенести свидетеля в исходную задачу. | `references/tool-assisted-proof-patterns.md` |
+| Проверить первый выход и эквивалентность состояний | Для точного первого выхода на шаге K проверить условие остановки и исключить более ранние выходы. Убедиться, что состояния с одинаковым представлением дают одинаковый ответ на исходный вопрос. | `references/representation-witness.md` |
 
 ## Применение
 
@@ -27,16 +29,17 @@
   git checkout --detach "$base"
   test "$(git rev-parse HEAD)" = "$base"
   test -z "$(git status --porcelain)"
+  git update-index --refresh
   git apply --index --check "$patch_file"
   git apply --index "$patch_file"
   git diff --cached --check
   git diff --cached --stat
-  test "$(git write-tree)" = 4a291045c9ab239bf3321a0c64ebbc118145b61b
+  test "$(git write-tree)" = f5ded46f5f46e22917a21f6e93aecd33161061ee
   echo "Дерево проверено"
 )
 ```
 
-Ожидается изменение четырёх файлов, 12 добавленных и 2 удалённых строки. Просмотрите результат через `git -C ../math-research diff --cached`. Для установки скопируйте подготовленную папку без `.git` в отдельный каталог [скиллов Codex](https://developers.openai.com/codex/skills/). Сохраните имя `math-research`. При наличии одноимённого скилла сначала сравните версии.
+Ожидается изменение четырёх файлов, 14 добавленных и 2 удалённых строки. Просмотрите результат через `git -C ../math-research diff --cached`. Для установки скопируйте подготовленную папку без `.git` в отдельный каталог [скиллов Codex](https://developers.openai.com/codex/skills/). Сохраните имя `math-research`. При наличии одноимённого скилла сначала сравните версии.
 
 ## Откат тестовой копии
 
@@ -47,8 +50,9 @@
   set -eu
   patch_file="$PWD/patches/math-research/research-workflow.patch"
   cd ../math-research
-  test "$(git write-tree)" = 4a291045c9ab239bf3321a0c64ebbc118145b61b
+  test "$(git write-tree)" = f5ded46f5f46e22917a21f6e93aecd33161061ee
   git diff --quiet
+  git update-index --refresh
   git apply --reverse --index --check "$patch_file"
   git apply --reverse --index "$patch_file"
   test -z "$(git status --porcelain)"

@@ -1,12 +1,12 @@
 diff --git a/SKILL.md b/SKILL.md
-index 7741e0355c65ec536ea23f85c4d6ef2297471f53..d6f687366cd9e8b43d17d24c44471f7c81b4f4bf 100644
+index 7741e0355c65ec536ea23f85c4d6ef2297471f53..2cb6fc78ce1ed724a6d59a90509779b1cadbf3bb 100644
 --- a/SKILL.md
 +++ b/SKILL.md
 @@ -1,6 +1,6 @@
  ---
  name: math-research
 -description: "Discover, repair, refute, or structurally simplify mathematical proofs, especially hard or unknown-answer problems in OR/MS, optimization, probability, learning, games, and economic theory. Use when the missing work is a proof mechanism, construction, valid reduction, or global argument. Use math-proof-writing for exposition along an unchanged mathematical route."
-+description: "Find a formalized lemma for a missing proof step. Discover, repair, refute, or structurally simplify mathematical proofs, especially hard or unknown-answer problems in OR/MS, optimization, probability, learning, games, and economic theory. Use when the missing work is a proof mechanism, construction, valid reduction, or global argument. Use math-proof-writing for exposition along an unchanged mathematical route."
++description: "Discover, repair, refute, or structurally simplify mathematical proofs, especially hard or unknown-answer problems in OR/MS, optimization, probability, learning, games, and economic theory. Use when the missing work is a proof mechanism, construction, valid reduction, or global argument. This includes finding a Lean theorem and checking whether it supplies a missing mathematical premise. Use math-proof-writing for exposition along an unchanged mathematical route."
  ---
 
  # Math Research
@@ -15,49 +15,51 @@ index 7741e0355c65ec536ea23f85c4d6ef2297471f53..d6f687366cd9e8b43d17d24c44471f7c
  | A complete proof is obscured by calculations or cases | Use [structural-proof-compression.md](references/structural-proof-compression.md); derive a replacement mechanism and identify which old obligations disappear |
  | A reduction, lifting, or new state representation | Prove the map, its admissible image, and the implication back; use [representation-witness.md](references/representation-witness.md) for nontrivial bridges |
 -| A likely known premise or transferable proof move | Use [external-proof-pattern-scan.md](references/external-proof-pattern-scan.md); verify the source and assumption match |
-+| A likely known premise, missing Lean lemma, or transferable proof move | Follow [statement retrieval](references/external-proof-pattern-scan.md#statement-retrieval) to match the hypotheses. For Lean examples beyond local Mathlib, it covers `anthropics/formal-math`. |
++| A likely known premise, missing Lean lemma, or transferable proof move | [Search by statement](references/external-proof-pattern-scan.md#statement-retrieval) and check which proof step the source justifies |
  | The requested answer is an unknown construction, optimum, or solution set | Use [novel-problem-discovery.md](references/novel-problem-discovery.md); separate validity, completeness, optimality, and novelty |
  | Domain-specific guidance | Select the relevant [playbook](references/proof-router.md), not the whole catalog |
 
 diff --git a/references/external-proof-pattern-scan.md b/references/external-proof-pattern-scan.md
-index 4c9295f8e3b5e4835856993569dab6157c4568b7..ad9b030c9a93aa52a12300ce9dc67eb4c14ebbcd 100644
+index 4c9295f8e3b5e4835856993569dab6157c4568b7..7146be7315e8a167f054c87e465fb4903dd30fd7 100644
 --- a/references/external-proof-pattern-scan.md
 +++ b/references/external-proof-pattern-scan.md
 @@ -8,6 +8,10 @@ For a claim of novelty or openness, use [full-text frontier evidence](full-text-
 
  Search individual statements when titles and abstracts do not identify the needed result.
 
-+For a missing Lean lemma or a worked formal proof, check the project and its pinned Mathlib first. If a project in [Anthropic's formal-math collection](https://github.com/anthropics/formal-math) uses a related construction, look for auxiliary lemmas by mathematical statement. Use the file tree when web search only finds the paper or README. Match the declaration's hypotheses and quantifiers to the goal, and identify the step it proves or the lemma still needed.
++For a missing Lean premise, search the project and its pinned dependencies by type first. Resolve ordinary import or naming errors locally. In a related formalization, open the defining `.lean` file. Check visibility, implicit parameters, instances, hypotheses, and conclusion. Compare quantifier order and boundary cases. For example, `∀ i, ∃ x, P i x` leaves a gap when the proof needs one `x` for all `i`.
 +
-+For a GitHub citation, resolve the checkout's commit or the [formal-math main ref](https://api.github.com/repos/anthropics/formal-math/git/ref/heads/main). Read the raw Lean file at that SHA and link to `blob/<SHA>/<path>`. Include line numbers only after checking them in that raw file.
++Give the qualified name. For public code, link to the defining file at the exact commit inspected. Verify that any cited lines cover the declaration in that revision. Identify local edits separately. For direct reuse, test the application against the intended goal with the project's imports and [audit dependencies](lean-formalization-bridge.md) with `#print axioms`. If you only inspected source or ran `#check`, say what remains unverified.
 +
  | Service | Useful coverage | Limit |
  | --- | --- | --- |
  | Matlas | Published papers and textbooks | Does not establish recency or completeness |
 diff --git a/references/representation-witness.md b/references/representation-witness.md
-index d0d847088ebff978fc2b23560bdd0607f344d16e..f30b550333a70bf6eba8f9d551c01d3c387b0255 100644
+index d0d847088ebff978fc2b23560bdd0607f344d16e..14ea4998b722c3ac7c970b5fbbf5bb84c2268575 100644
 --- a/references/representation-witness.md
 +++ b/references/representation-witness.md
-@@ -13,6 +13,8 @@ Read when a reduction, lifting, quotient, encoding, or recursive construction ha
- | Algebraic/formal encoding | Give symbol meanings, domain/order conditions, and permitted denominators; show the encoded conclusion implies the source conclusion |
- | Recursive construction | Prove the base, legal composition, preserved invariant, and resource recurrence; exclude the original forbidden configuration |
+@@ -15,6 +15,12 @@ Read when a reduction, lifting, quotient, encoding, or recursive construction ha
 
-+For a recurrence continued under one branch, prove agreement up to its first failed condition. A failure at step K on that continuation bounds the first exit by K. To claim equality, exclude every earlier exit, including those detected by other tests. For a bound alone, try proving the consequence for any exit by K. Before treating repeated labels as a closed path, prove that the boundary states agree in the space where you use closure.
-+
  For example, represent `x in [-1,1]` by `u,v >= 0`, `u+v <= 1`, `x=u-v`. Every source point lifts via its positive/negative parts, and every target pair recovers an admissible `x`. Thus minimizing `cx` is equivalent to minimizing `c(u-v)` even though the lift is not unique. Dropping `u+v <= 1` changes the represented domain; agreement on sampled objectives does not repair that error.
 
++## Check what the model preserves
++
++**First exit.** At each step the process reaches, prove that the model and the process agree on whether to stop. If the model triggers a stop at step `K`, the process stops by `K`. To prove it stops exactly at `K`, rule out all earlier stops. For example, start at zero and increment while `x < 5` and `x ≠ 3`. The continuation reaches five, but the process stops at three.
++
++**State equivalence.** Can two states with the same representation give different answers to the target question? If so, recover the missing distinction before transferring the conclusion. For example, the walk `0 → 1 → 2` returns to its starting parity. A return to the original state would require the integer endpoints to agree.
++
  ## Use a failed transport to find the object
+
+ Retain a smallest admissible failure. Identify the operation that breaks the needed property: composition, conditioning, projection, maximization, or a limit. Derive the exact residual or missing closure condition.
 diff --git a/references/tool-assisted-proof-patterns.md b/references/tool-assisted-proof-patterns.md
-index 245b3afa431a1384d35a26e75dd3473698a82477..e25fd0f5f2f9aa63d836e605f337b1a11be1ce1a 100644
+index 245b3afa431a1384d35a26e75dd3473698a82477..d1e9d0cb723ad935626b20ece355581630e3fd7d 100644
 --- a/references/tool-assisted-proof-patterns.md
 +++ b/references/tool-assisted-proof-patterns.md
-@@ -34,6 +34,10 @@ Before a proof-critical call, identify the local claim and assumptions, requeste
+@@ -34,6 +34,8 @@ Before a proof-critical call, identify the local claim and assumptions, requeste
  4. Translate the output using the table below. Check a proof-bearing certificate independently, preferably with simpler arithmetic or a different derivation rather than the same search.
  5. Preserve the replay if the argument depends on the computation. On failure, isolate the first invalid step and return to [escalation routing](proof-escalation-protocol.md).
 
-+### Check whether an exclusion filter can close the branch
-+
-+When a congruence or relaxation is proposed to exclude a remaining family, try to construct a surviving witness with that family’s required parameters before scaling the checker. Replay the constraints represented by the model, including its boundary and closure conditions. A verified survivor establishes feasibility in the model. Record the replay and any unresolved lifting conditions, then target those conditions or strengthen the filter.
++**Exclusion filters.** Before scaling a search, verify that every solution in the target family must pass the filter. Try to construct a witness satisfying all retained constraints, including boundary conditions. If one survives, the filter alone cannot exclude the family. To prove existence from that witness, show that it lifts to a solution of the original problem. For example, `x = 3` passes `x² ≡ 2 (mod 7)`, but `x² = 2` has no integer solution.
 +
  ## Replayable Computation
 
